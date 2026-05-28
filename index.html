@@ -1,0 +1,219 @@
+<!-- VALE WEBSITE (vale.html) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vale 💜</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap');
+
+:root{
+  --lav:#cdb4ff;
+  --pink:#ffe4f0;
+  --ink:#5a3b7a;
+}
+
+body{
+margin:0;
+font-family:'Caveat',cursive;
+background:linear-gradient(135deg,var(--lav),var(--pink));
+overflow-x:hidden;
+color:var(--ink);
+}
+
+.bgFilm{
+position:fixed;inset:0;pointer-events:none;
+background:url('https://grainy-gradients.vercel.app/noise.svg');opacity:0.1;
+}
+
+/* FILM CUT OVERLAY */
+#cut{
+position:fixed;
+inset:0;
+background:black;
+opacity:0;
+pointer-events:none;
+z-index:9999;
+transition:opacity 0.6s ease;
+}
+
+#intro{
+position:fixed;inset:0;background:#0b0613;color:white;
+display:flex;flex-direction:column;justify-content:center;align-items:center;
+z-index:9998;
+animation:fadeOut 4s ease forwards;
+animation-delay:3.2s;
+}
+@keyframes fadeOut{to{opacity:0;visibility:hidden}}
+
+header{text-align:center;padding:100px 20px 30px;}
+h1{font-size:52px;margin:0;}
+
+.typewriter{border-right:2px solid var(--ink);white-space:nowrap;overflow:hidden;animation:typing 4s steps(70,end),blink .8s infinite;}
+@keyframes typing{from{width:0}to{width:100%}}
+@keyframes blink{50%{border-color:transparent}}
+
+.card{
+background:rgba(255,255,255,0.85);
+margin:16px;padding:20px;border-radius:18px;
+box-shadow:0 20px 40px rgba(0,0,0,0.12);
+animation:fadeIn 1s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* POLAROIDS */
+.board{position:relative;min-height:260px;}
+.polaroid{
+position:absolute;background:white;padding:10px;width:140px;
+box-shadow:0 18px 30px rgba(0,0,0,0.2);
+}
+.caption{font-size:12px;margin-top:6px;}
+
+/* UPLOAD */
+.uploadBox{margin:10px 0;}
+
+/* VHS */
+.vhs{width:180px;height:100px;background:#111;margin:auto;border-radius:12px;position:relative;}
+.vhs:before,.vhs:after{content:"";width:40px;height:40px;background:#eee;border-radius:50%;position:absolute;top:30px;animation:spin 3s linear infinite;}
+.vhs:before{left:25px;} .vhs:after{right:25px;}
+@keyframes spin{100%{transform:rotate(360deg)}}
+
+button{padding:10px 14px;border:none;border-radius:10px;background:#e9d5ff;cursor:pointer;margin:5px;}
+
+/* LETTER PAPER UNFOLD */
+#modal{
+display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);
+justify-content:center;align-items:center;z-index:10000;
+}
+.modalBox{
+background:#fff;
+padding:25px;
+border-radius:12px;
+max-width:420px;
+animation:unfold .6s ease;
+transform-origin:top;
+}
+@keyframes unfold{
+0%{transform:rotateX(-90deg) scaleY(0);opacity:0;}
+100%{transform:rotateX(0) scaleY(1);opacity:1;}
+}
+
+.secretRoom{display:none;animation:fadeIn 1s ease;}
+</style>
+</head>
+
+<body>
+
+<div id="cut"></div>
+
+<div id="intro">
+<h2>a scrapbook of you 💜</h2>
+<p id="introText">loading memories...</p>
+</div>
+
+<div class="bgFilm"></div>
+
+<header>
+<h1>Dear Vale 💜</h1>
+<div class="typewriter" id="typeText"></div>
+</header>
+
+<div class="card">
+<h2>Opening Letter 💌</h2>
+<p>you feel like lavender afternoons, soft laughter, and every season of my life existing inside one person.</p>
+</div>
+
+<div class="card">
+<h2>Open When Letters ✉️</h2>
+<div class="envelope" onclick="filmCut();openLetter('stress')">Open when you're stressed</div>
+<div class="envelope" onclick="filmCut();openLetter('sad')">Open when you're sad</div>
+<div class="envelope" onclick="filmCut();openLetter('loved')">Open when you feel loved</div>
+</div>
+
+<div class="card">
+<h2>Polaroid Scrapboard 📸</h2>
+<div class="uploadBox">
+<input type="file" multiple accept="image/*" onchange="uploadPhotos(event)">
+</div>
+<div class="board" id="board"></div>
+</div>
+
+<div class="card">
+<h2>VHS Memory Tape 🎞️</h2>
+<div class="vhs"></div>
+<button onclick="filmCut()">play memory</button>
+</div>
+
+<div class="card">
+<h2>Secret Archive 🔒</h2>
+<button onclick="filmCut();unlock()">enter</button>
+<div id="room1" class="secretRoom card">you are safe <button onclick="next(2)">next</button></div>
+<div id="room2" class="secretRoom card">you are loved <button onclick="next(3)">next</button></div>
+<div id="room3" class="secretRoom card">you are everything</div>
+</div>
+
+<div id="modal">
+<div class="modalBox" id="letterBox"></div>
+</div>
+
+<script>
+// film cut
+function filmCut(){
+const cut=document.getElementById('cut');
+cut.style.opacity=1;
+setTimeout(()=>cut.style.opacity=0,400);
+}
+
+// intro
+let introLines=["loading memory...","developing polaroids...","warming film reel..."];
+let i2=0;
+setInterval(()=>{
+if(i2<introLines.length){document.getElementById('introText').innerText=introLines[i2++];}
+},1000);
+setTimeout(()=>document.getElementById('intro').style.display='none',3500);
+
+// typewriter
+const text="a cinematic scrapbook of everything i never say enough";
+let i=0;
+function type(){if(i<text.length){document.getElementById('typeText').innerHTML+=text[i++];setTimeout(type,35)}}
+type();
+
+// open letter (UNFOLD)
+function openLetter(type){
+const msg={
+stress:"breathe. you're okay.",
+sad:"i'm here.",
+loved:"you are deeply loved."
+}[type];
+const box=document.getElementById('letterBox');
+box.innerHTML="<p>"+msg+"</p>";
+document.getElementById('modal').style.display='flex';
+}
+
+// upload photos
+function uploadPhotos(e){
+const board=document.getElementById('board');
+const files=[...e.target.files];
+files.forEach(f=>{
+const reader=new FileReader();
+reader.onload=function(){
+const div=document.createElement('div');
+div.className='polaroid';
+div.innerHTML=`<img src="${reader.result}" width="120"><div class='caption'>memory</div>`;
+div.style.top=Math.random()*120+"px";
+div.style.left=Math.random()*120+"px";
+board.appendChild(div);
+};
+reader.readAsDataURL(f);
+});
+}
+
+// secret
+function unlock(){document.getElementById('room1').style.display='block';}
+function next(n){document.getElementById('room'+(n-1)).style.display='none';document.getElementById('room'+n).style.display='block';}
+</script>
+
+</body>
+</html>
